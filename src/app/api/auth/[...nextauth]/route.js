@@ -1,9 +1,9 @@
 import NextAuth from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import bcrypt from 'bcryptjs'
-import { db } from '@/lib/db' 
+import pool from '@/lib/db' 
 
-const authOptions = {
+export const authOptions = {
   providers: [
     CredentialsProvider({
       name: 'credentials',
@@ -12,31 +12,32 @@ const authOptions = {
         password: { label: "Password", type: "password" }
       },
       async authorize(credentials) {
+        console.log("Authorize called with:", { email: credentials?.email });
         if (!credentials?.email || !credentials?.password) {
           console.log("Missing credentials");
           return null;
         }
         try {
-          const user = await db.query(
+          const [rows] = await pool.execute(
             "SELECT * FROM users WHERE email = ?", 
             [credentials.email]
           );
-          if (!user || user.length === 0) {
+          if (!rows || rows.length === 0) {
             console.log("User not found");
             return null;
           }
           const isValidPassword = await bcrypt.compare(
             credentials.password,
-            user[0].password
+            rows[0].password
           );
           if (!isValidPassword) {
             console.log("Invalid password");
             return null;
           }
           return {
-            id: user[0].id.toString(),
-            email: user[0].email,
-            name: user[0].name,
+            id: rows[0].id.toString(),
+            email: rows[0].email,
+            name: `${rows[0].first_name || ''} ${rows[0].last_name || ''}`.trim(),
           };
         } catch (error) {
           console.error("Auth error:", error);
@@ -60,5 +61,5 @@ const authOptions = {
   },
 }
 
-// App Router expects named exports for HTTP methods
-export const { GET, POST } = NextAuth(authOptions)
+const handler = NextAuth(authOptions);
+export { handler as GET, handler as POST };

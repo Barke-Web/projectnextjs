@@ -3,8 +3,8 @@ import mysql from "mysql2/promise";
 
   const dbConfig = {
     host: "localhost",
-    user: "root",
-    password: "",
+    user: "nextjs_user",
+    password: "NextJs123!",
     database: "nextjs1",
     port:3306
   };

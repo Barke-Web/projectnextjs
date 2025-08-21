@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react"; 
 import { signIn } from "next-auth/react";
-// import  useRouter  from "next/router";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -25,12 +25,15 @@ export default function LoginPage() {
       });
 
       if (res?.error) {
+        toast.error("Invalid email or password");
         setError("Invalid email or password");
       } else {
+        toast.success("Login successful! Redirecting...");
         router.push("dashboard");
       }
     } catch (error) {
       console.error("Sign in error:", error);
+      toast.error("An error occurred during sign in");
       setError("An error occurred during sign in");
     }
   }
